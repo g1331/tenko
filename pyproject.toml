@@ -31,6 +31,7 @@ dependencies = [
     "markdown-it-py>=3.0.0",
     "tenko-api",
     "typing-extensions>=4.12",
+    "satori-python-core==1.3.11",
 ]
 
 # 仅供插件开发者以 git 依赖安装 tenko 本体（pip install "tenko @ git+...@<tag>"）。
