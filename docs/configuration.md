@@ -44,8 +44,8 @@ config/tenko.toml 可以从 `config/tenko.toml.example` 复制后按需补充。
 
     [upgrade]
     enabled = true
-    source = "git_tag"
-    repository = "https://github.com/g1331/tenko.git"
+    source = "github_release"
+    github_repository = "g1331/tenko"
     tag_prefix = "v"
     channel = "stable"
     policy = "check"
@@ -114,7 +114,7 @@ Entari，内部接口的令牌每次启动随机生成。配置里留着这几�
 | debug.masters | 调试白名单；省略时继承 basic.superusers，显式空列表表示不放行用户 |
 
 QQ 号的平台名是 `qq-client`，与 satori 1.3.10 起的命名一致，OneBot、Milky 等协议端共用；
-4.0.0-rc30 之前的 `onebot` 仍按别名读取。例如，超级用户和日志轮转配置为：
+旧配置里的 `onebot` 仍按别名读取。例如，超级用户和日志轮转配置为：
 
     [basic]
     superusers = { qq-client = ["<QQ_ID>"] }
@@ -123,7 +123,7 @@ QQ 号的平台名是 `qq-client`，与 satori 1.3.10 起的命名一致，OneBo
     save = { rotation = "00:00", compression = "gz", colorize = false }
 
 `basic.network` 也按 Entari 官方模型解析并保留，但 Tenko 的 OneBot 连接仍由
-`[onebot]` 节组装；本批次不会用 `basic.network` 驱动 OneBot 连接。旧配置中的
+`[onebot]` 节组装，不使用 `basic.network` 驱动。旧配置中的
 `[runtime].log_level`、`[runtime].command_prefix` 和 `[entari].superusers` 会在读取时
 映射到 `basic`，新配置应直接使用官方节。
 

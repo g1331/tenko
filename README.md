@@ -5,7 +5,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.11%E2%80%933.13-1E3A52?style=flat-square&labelColor=102D47" alt="Python 3.11 to 3.13">
   <img src="https://img.shields.io/badge/License-GPL--3.0-1E3A52?style=flat-square&labelColor=102D47" alt="GPL 3.0 license">
-  <img src="https://img.shields.io/badge/Release%20channel-prerelease-D97D72?style=flat-square&labelColor=102D47" alt="Prerelease channel">
+  <img src="https://img.shields.io/badge/Release%20channel-stable-3E8E7E?style=flat-square&labelColor=102D47" alt="Stable channel">
   <img src="https://img.shields.io/badge/Stack-Entari%20%7C%20Satori%20%7C%20OneBot%2011-C7A45B?style=flat-square&labelColor=102D47" alt="Entari Satori OneBot 11 stack">
 </p>
 
