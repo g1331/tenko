@@ -1526,7 +1526,7 @@ wheels = [
 
 [[package]]
 name = "tenko"
-version = "4.0.0rc54"
+version = "4.0.0"
 source = { virtual = "." }
 dependencies = [
     { name = "aiosqlite" },
