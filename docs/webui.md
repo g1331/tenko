@@ -7,7 +7,7 @@ WebUI 复用 OneBot 的监听端口，入口为 `/webui`，默认关闭。开启
 enabled = true
 allowed_ips = ["127.0.0.1"]
 # 可选：仅用于在 bot 回复中拼出面板链接
-public_url = "http://203.0.113.10:8081"
+public_url = "http://203.0.113.10:8080"
 ```
 
 ## 登录与账号
@@ -45,7 +45,7 @@ location = / {
     return 302 /webui/;
 }
 location ^~ /webui {
-    proxy_pass http://127.0.0.1:8081;            # Tenko 的 listen_port
+    proxy_pass http://127.0.0.1:8080;            # Tenko 的 [onebot].listen_port
     proxy_set_header Host $host;                 # 缺少时写操作会被当成跨来源（403）
     proxy_set_header X-Forwarded-Proto $scheme;  # 缺少时同样 403，cookie 也不会带 Secure
     proxy_set_header X-Forwarded-For $remote_addr;
@@ -140,8 +140,8 @@ Master 身份通过沙盒平台的虚拟 Master ID 生效，群管理员和群�
 沙盒 Master 身份执行，重启后清空。同一错误（异常类型、插件代码里最深一帧的位置和插件版本）只立即报告一次（插件更新或重启后会再报一次），
 之后每小时汇总一次。
 
-账户偏好使用新增的 `TenkoAccountPreference` 表，运行期设置使用
-`TenkoSetting` 表（旧版叫 `TenkoWebUISetting`，升级时自动把数据复制过来，旧表保留不删），面板账号和会话使用 `TenkoWebUIAccount`、`TenkoWebUISession` 表；不改变旧权限表和路由表的 schema。关闭 WebUI
+账户偏好保存在 `TenkoAccountPreference` 表，运行期设置保存在 `TenkoSetting` 表，
+面板账号和会话保存在 `TenkoWebUIAccount`、`TenkoWebUISession` 表。关闭 WebUI
 也不会取消已保存的账户停用、插件停用或功能默认策略。
 
 日志仅从当前进程缓冲区和 Entari 配置的日志目录读取，返回前会遮蔽已知令牌及
@@ -158,11 +158,11 @@ Node `^22.18` 或 `>=24.12`，使用 npm）：
 
     cd webui
     npm ci
-    TENKO_BACKEND=http://127.0.0.1:8081 npm run dev    # http://localhost:5173/webui/
+    TENKO_BACKEND=http://127.0.0.1:8080 npm run dev    # http://localhost:5173/webui/
 
-开发服务器把 `/webui/api` 代理到 `TENKO_BACKEND`（默认 `http://127.0.0.1:8081`，
-应指向宿主 `[onebot] listen_port` 的端口，配置模板里是 8080，且需开启 `[webui]` 并用 `python -m tenko webui-passwd` 取得
-密码），代理会去掉 `Origin` 请求头以通过后端的同源校验。常用脚本：
+开发服务器把 `/webui/api` 代理到 `TENKO_BACKEND`（默认 `http://127.0.0.1:8080`，
+应指向宿主 `[onebot].listen_port` 监听的端口，且需开启 `[webui]` 并用
+`uv run python -m tenko webui-passwd` 取得密码），代理会去掉 `Origin` 请求头以通过后端的同源校验。常用脚本：
 `npm run type-check`、`npm run lint`、`npm run format`。
 
 `npm run build` 会把产物直接写入 `tenko/webui/static/`（`index.html` 与

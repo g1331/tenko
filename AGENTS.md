@@ -57,9 +57,9 @@ config/tenko.toml.example    # 配置模板
 - 提交前至少执行：
 
   ```text
-  ./.venv-entari/bin/ruff check tenko tests/tenko
-  ./.venv-entari/bin/mypy
-  ./.venv-entari/bin/python -m pytest -q
+  uv run ruff check tenko tests/tenko
+  uv run mypy
+  uv run python -m pytest -q
   ```
 
   mypy 的范围和配置在 `pyproject.toml` 的 `[tool.mypy]`（只检查 `tenko/`，不含
@@ -69,14 +69,14 @@ config/tenko.toml.example    # 配置模板
 - 只检查配置和连接信息、不启动网络服务：
 
   ```text
-  ./.venv-entari/bin/python -m tenko --dry-run
+  uv run python -m tenko --dry-run
   ```
 
 - WebUI 前端在 `webui/`，用 npm（Node `^22.18` 或 `>=24.12`）：
 
   ```text
   cd webui && npm ci
-  TENKO_BACKEND=http://127.0.0.1:8081 npm run dev   # 开发服务器 http://localhost:5173/webui/，代理 /webui/api
+  TENKO_BACKEND=http://127.0.0.1:8080 npm run dev   # 开发服务器 http://localhost:5173/webui/，代理 /webui/api
   npm run type-check && npm run lint && npm run build
   ```
 

@@ -104,34 +104,40 @@ Tenko 的名字取自东方 Project 中的比那名居天子——掌管大地�
 
 ## 快速开始
 
-需要 Python 3.11–3.13、[uv](https://docs.astral.sh/uv/)，以及一个 OneBot 11 协议端
-（推荐 [NapCat](https://github.com/NapNeko/NapCatQQ)）。
+需要 [uv](https://docs.astral.sh/uv/)（会自动准备 Python 3.11–3.13）以及一个 OneBot 11
+协议端（推荐 [NapCat](https://github.com/NapNeko/NapCatQQ)）。完整的安装、NapCat 对接、
+`systemd` 常驻与排错步骤见 [部署指南](docs/deployment.md)。
+
+下载最新正式版压缩包（无需 Git），或克隆仓库后切到正式版标签：
 
 ```bash
-git clone https://github.com/g1331/tenko.git
+# 方式 A：下载压缩包（以 v4.0.0 为例，最新版本见 Releases）
+mkdir -p tenko && curl -fL "https://github.com/g1331/tenko/releases/download/v4.0.0/tenko-v4.0.0.tar.gz" | tar -xz --strip-components=1 -C tenko
 cd tenko
+
+# 方式 B：使用 Git
+# git clone https://github.com/g1331/tenko.git && cd tenko && git checkout v4.0.0
+
 uv sync
 cp config/tenko.toml.example config/tenko.toml
 ```
 
-没有 Git 时，从 [Releases](https://github.com/g1331/tenko/releases) 下载 `tenko-<版本>.tar.gz`
-解压后执行同样的 `uv sync` 和复制配置；之后用 `/升级` 或面板更新，不需要 Git。
+编辑 `config/tenko.toml`：把 `[basic].superusers` 改成你的 QQ 号，并给 `[onebot].access_token`
+设一个随机密钥（完整字段见 [配置参考](docs/configuration.md)）。先预检配置，再启动：
 
-编辑 `config/tenko.toml`：至少把 `[basic].superusers` 改成你的 QQ 号，并给 `[onebot].access_token`
-设一个随机值（完整字段见[配置参考](docs/configuration.md)）。然后在 NapCat 的 OneBot 11
-反向 WebSocket 中填写下面的地址和同一个 token：
+```bash
+uv run python -m tenko --dry-run
+./scripts/launcher.sh        # 生产部署推荐用 systemd 托管该启动器，见部署指南
+```
+
+在 NapCat 中新建 **OneBot 11 WebSocket 客户端（反向 WS）**，填入下面的地址和同一个 token：
 
     ws://127.0.0.1:8080/onebot/v11/ws
 
-启动：
-
-```bash
-uv run python -m tenko        # 生产部署可用 ./scripts/launcher.sh 或 systemd，见升级与部署
-```
-
 可选步骤：
 
-- **图片输出**：`uv run python -m playwright install chromium`。浏览器不可用时状态和报告回退为文本。
+- **图片输出**：Linux 服务器执行 `uv run python -m playwright install --with-deps chromium`
+  （桌面系统可省略 `--with-deps`）。未安装时状态和报告自动回退为纯文本。
 - **WebUI**：把配置里的 `[webui].enabled` 改为 `true`，重启后访问 `http://127.0.0.1:8080/webui/`。
   用户名 `master`，密码由 Master 私聊 `/面板重置密码` 获取，或在部署目录执行
   `uv run python -m tenko webui-passwd`。
@@ -140,8 +146,9 @@ uv run python -m tenko        # 生产部署可用 ./scripts/launcher.sh 或 sys
 
 | 文档 | 内容 |
 | --- | --- |
+| [部署指南](docs/deployment.md) | 从零安装、NapCat 接入、WebUI 启用、systemd 后台常驻、备份迁移与排错 |
 | [配置参考](docs/configuration.md) | `config/tenko.toml` 的全部配置项和默认值 |
-| [升级与部署](docs/upgrade.md) | 标准启动器、systemd 部署、更新通道、`/升级` 流程、兼容性清单和目录结构 |
+| [升级与回滚](docs/upgrade.md) | 标准启动器、更新通道、`/升级` 与 `/回滚` 流程、自动回滚、兼容性清单 |
 | [扩展插件](docs/plugins.md) | 编写插件、插件目录、安装与管理命令 |
 | [WebUI 管理面板](docs/webui.md) | 开启与登录、反向代理、各页面功能、前端开发 |
 | [开发指南](docs/development.md) | 开发环境、代码约定、测试和架构 |

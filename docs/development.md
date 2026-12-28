@@ -22,20 +22,16 @@
 
 ## 运行测试
 
-在项目根目录、并使用已安装依赖的环境执行：
+在项目根目录使用 `uv` 环境执行：
 
-    ./.venv-entari/bin/ruff check tenko tests/tenko
-    ./.venv-entari/bin/python -m pytest tests/tenko
+```bash
+uv run ruff check tenko tests/tenko
+uv run mypy
+uv run python -m pytest -q
+```
 
-使用 uv 环境时可以直接执行：
-
-    uv run ruff check tenko tests/tenko
-    uv run pytest -q
-
-如果使用已激活的虚拟环境，也可以执行：
-
-    ruff check tenko tests/tenko
-    python -m pytest tests/tenko
+如果已手动激活虚拟环境，也可以直接执行 `ruff check tenko tests/tenko`、`mypy` 和
+`python -m pytest -q`。
 
 ## 架构
 

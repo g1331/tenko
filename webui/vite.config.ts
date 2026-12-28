@@ -8,7 +8,7 @@ import Components from 'unplugin-vue-components/vite'
 import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
 
 // 开发时把 /webui/api 转发到真实后端；可用 TENKO_BACKEND 指向其他地址。
-const backend = process.env.TENKO_BACKEND ?? 'http://127.0.0.1:8081'
+const backend = process.env.TENKO_BACKEND ?? 'http://127.0.0.1:8080'
 
 // https://vite.dev/config/
 export default defineConfig({

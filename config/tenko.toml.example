@@ -1,8 +1,7 @@
 # Tenko 配置示例。
 # 复制为 config/tenko.toml 后按 NapCat 实际地址修改；不要把真实 token 提交到仓库。
 
-# 旧版 [runtime] / [entari] 中的通用字段统一放在 Entari 官方 [basic] 节。
-# Tenko 默认保留 / 作为命令前缀；也可以配置多个前缀，例如 ["/", "!"]。
+# Entari 基础配置。Tenko 默认保留 / 作为命令前缀，也可以配置多个前缀，例如 ["/", "!"]。
 [basic]
 prefix = ["/"]
 ignore_self_message = true
@@ -59,8 +58,7 @@ enabled = false
 # 通过反向代理用域名访问时见 docs/webui.md 的“通过域名访问”。
 allowed_ips = ["127.0.0.1"]
 # 可选：对外访问地址，仅用于在 bot 回复里拼出面板链接，不影响监听。
-# public_url = "http://203.0.113.10:8081"
-# token / admin_token 已弃用并被忽略，旧配置里的这两项可以删除。
+# public_url = "http://203.0.113.10:8080"
 
 [database]
 # 默认直接使用 Tenko 数据目录中的 SQLite 文件。
@@ -129,8 +127,7 @@ urls = [
 group = ""
 
 [upgrade]
-# 宿主升级默认只检查，不自动下载或安装。不要把旧 config/config_demo.yaml 的
-# auto_upgrade=true 直接迁移过来；新系统不会执行 git pull 式原地更新。
+# 宿主升级默认只检查，不自动下载或安装。
 enabled = true
 # 版本源：github_release（默认）、git_tag 或 manifest。
 # github_release 从 GitHub Release 下载源码包并按 GitHub 提供的 SHA-256 校验，不需要 Git，
@@ -162,7 +159,7 @@ health_command = []
 health_timeout = 30
 # 旧进程退出 watcher 的最长等待时间；超时会留痕但不会强制拉起。
 restart_watch_timeout = 300
-# 默认 24 小时；保留旧版周期检查场景，但策略默认不下载/安装。
+# 定时检查更新的间隔（小时），默认 24；仅检查，不会自动安装。
 check_interval_hours = 24
 # 仅这些用户能执行 /检查更新、/升级、/回滚；省略时继承 [basic].superusers。
 # 显式填写（包括 []）会覆盖继承；ID 可写字符串或整数。

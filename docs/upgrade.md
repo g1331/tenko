@@ -1,11 +1,13 @@
-# 升级与部署
+# 升级与回滚
 
 Tenko 可以自己检查新版本、下载校验、切换并在失败时回滚，配置和数据不受影响。
 Master 可以用聊天命令操作，也可以在 WebUI 的「版本与升级」页完成同样的流程。
 
+首次安装、NapCat 对接和 `systemd` 服务文件配置请先阅读 [部署指南](deployment.md)。
+
 ## 标准启动器
 
-生产部署可使用仓库内的标准启动器：
+生产部署应使用仓库内的标准启动器：
 
     ./scripts/launcher.sh
 
@@ -15,63 +17,23 @@ Master 可以用聊天命令操作，也可以在 WebUI 的「版本与升级」
 代码源。启动器不消费 `handoff.json`，handoff 由 `tenko.__main__` 在正常启动时一次性
 应用，应用成功后会在 fresh Python 进程中重执行 active 版本。升级命令 arm 的 detached
 watcher 会等待当前进程退出，再调用这个启动器；升级切换时还会观察新进程的启动存活，
-因此 Ctrl+C 仍是正常的优雅退出路径。watcher 拉起启动器时会去掉上一轮启动叠加的
+因此 `Ctrl+C` 仍是正常的优雅退出路径。watcher 拉起启动器时会去掉上一轮启动叠加的
 `PATH`、`PYTHONPATH`、`VIRTUAL_ENV` 和 `UV_RUN_RECURSION_DEPTH`，重启多少次都与第一次
-手动启动的环境一致。由 systemd 管理进程时不使用 watcher，见下一节。
+手动启动的环境一致。由 `systemd` 管理进程时不使用 watcher，见下一节。
 
-## 用 systemd 管理进程
+## systemd 托管下的启动失败回滚
 
-需要崩溃后自动拉起、开机自启和 journald 日志时，可以把标准启动器交给 systemd。
-下面是一个用户服务示例，路径按实际部署修改：
+完整的用户级和系统级 `systemd` 服务示例与启用命令见 [部署指南](deployment.md#6-后台常驻运行)。
+确保服务配置满足 `ExecStart` 直接运行 `scripts/launcher.sh`、`Restart=always`、
+`KillSignal=SIGINT`、`TimeoutStopSec` 大于实际退出耗时、且 `StartLimitBurst >= 3`
+（需要 `systemd >= 248`）。
 
-```ini
-# ~/.config/systemd/user/tenko.service
-[Unit]
-Description=Tenko chat group bot
-After=network-online.target
-StartLimitIntervalSec=300
-StartLimitBurst=5
-
-[Service]
-WorkingDirectory=/srv/tenko
-# systemd 的 PATH 不含 ~/.local/bin，用 UV 指明 uv 的位置
-Environment=UV=%h/.local/bin/uv
-ExecStart=/srv/tenko/scripts/launcher.sh
-KillSignal=SIGINT
-TimeoutStopSec=90
-Restart=always
-RestartSec=5
-
-[Install]
-WantedBy=default.target
-```
-
-启用并查看日志：
-
-```bash
-systemctl --user daemon-reload
-systemctl --user enable --now tenko
-loginctl enable-linger "$USER"   # 未登录时也保持运行、开机自启
-journalctl --user -u tenko -f
-```
-
-几项配置决定升级和重启能否正常工作：
-
-- `ExecStart` 直接写 `scripts/launcher.sh`（或用 `exec` 转到它的脚本）。Tenko 靠
-  systemd 提供的 `SYSTEMD_EXEC_PID` 认出自己由 systemd 管理，需要 systemd 248 或更新版本；
-  认不出时退回 watcher 模式，而 watcher 会随主进程一起被 systemd 结束。
-- `Restart=always`：`/重启`、`/升级`、`/回滚` 和面板重启在 systemd 下都只让 Tenko
-  正常退出，由 systemd 重新拉起，退出码为 0。`Restart=on-failure` 不会拉起正常退出的进程。
-- `KillSignal=SIGINT` 走与 Ctrl+C 相同的优雅退出；`TimeoutStopSec` 要大于实际的退出耗时
-  （需要关闭 Web 服务和全部 OneBot 连接，账号多时可能要几十秒），否则 systemd 会强杀。
-- `StartLimitBurst`：升级到一个启动就崩溃的版本时，从升级退出到回滚成功共需 3 次启动，
-  在 `StartLimitIntervalSec` 内的上限至少要留出这么多。
-
-启动失败回滚在 systemd 下由 Tenko 启动早期的引导流程完成：看到 activate handoff 时
-开始观察候选版本，Tenko 就绪后持续运行满 60 秒即结束观察。候选版本连续 2 次没撑过这段
-时间，引导流程写入自动回滚 handoff，本次启动切回 `previous.json` 指向的版本，审计记录和“已自动回滚至 X
-版本”的播报与 watcher 模式相同。回滚版本也起不来时，systemd 达到 `StartLimitBurst`
-后停止服务，需要人工处理。升级后 60 秒内手动重启也会计为一次启动失败。
+在 `systemd` 托管下，启动失败回滚由 Tenko 启动早期的引导流程完成：看到 `activate`
+handoff 时开始观察候选版本，Tenko 就绪后持续运行满 60 秒即结束观察。候选版本连续
+2 次没撑过这段时间，引导流程写入自动回滚 handoff，本次启动切回 `previous.json`
+指向的版本，审计记录和“已自动回滚至 X 版本”的播报与 watcher 模式相同。回滚版本也起
+不来时，`systemd` 达到 `StartLimitBurst` 后停止服务，需要人工处理。升级后 60 秒内
+手动重启也会计为一次启动失败。
 
 这些逻辑都在 Tenko 代码里，随 `/升级` 一起更新，部署目录中的启动器和服务文件不用改。
 
