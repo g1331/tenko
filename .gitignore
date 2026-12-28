@@ -170,54 +170,23 @@ cython_debug/
 .vscode/
 
 # 配置文件、日志
-/config/config.yaml
 /config/tenko.toml
 /log
 
-# 测试文件
-/modules/test_modules/
-auto_get_server.py
-test.py
-drafts/
-
-# 数据库
+# 数据库与运行数据
 data.db
-
-# Alembic files
 /alembic/
 alembic.ini
-
-# 数据文件
 /data/
 /.entari/
 /.tenko/
-/modules/self_contained/bilibili_dynamic/dynamic_list.json
-/modules/self_contained/emoji_mix/assets/update.json
-/modules/self_contained/chat_gpt/gpt_mode.json
-/modules/self_contained/claude/config.json
-/utils/bf1/default_account.json
-/utils/bf1/ap_info.json
 
-# 第三方插件
-/modules/third_party/
-/modules/self_contained/bf1_warm_server/
-
-#文件修改记录
+# 本地工具与编辑器记录
 .history/
-
-# Claude Code 本地配置
 .claude/settings.local.json
 .claude/*.local.*
 .claude/local/
 .claude/plugins.json
-
-# Sigma 本地检查点(含嵌套 .git，禁止提交以免产生误判的子模块)
-.sigmadev/
-
-# 临时交接文档
-HANDOFF_BF_MANAGER.md
-
-.serena/
 
 # WebUI 前端依赖（构建产物 tenko/webui/static 需要提交）
 webui/node_modules
