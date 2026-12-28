@@ -35,8 +35,8 @@ dev = [
     "pytest>=8",
     "pytest-asyncio>=1",
     "ruff",
-    # 测试要加载真实的宿主。发布后请把 main 换成固定的 Tenko 版本标签。
-    "tenko @ git+https://github.com/g1331/tenko@main",
+    # 测试要加载真实的宿主；跟随正式版标签。
+    "tenko @ git+https://github.com/g1331/tenko@v4.0.0",
 ]
 
 [tool.pytest.ini_options]

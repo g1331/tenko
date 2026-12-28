@@ -31,12 +31,12 @@
 - **不要声明 `entari.plugin` 入口**：Entari 会无视 Tenko 的启用状态自动加载它。
 - 依赖只写 `tenko-api` 的兼容范围（预览期为 `>=0.4,<0.5`，用到 `@rate_limit` 时下限写
   `0.4.2`，用到 `tenko_api.notify` 时写 `0.4.3`）和插件自己的依赖，不要依赖 `tenko` 本体，也不要用 `==` 锁死依赖版本。
-- 开发依赖里的 Tenko 宿主默认跟随 `main`，发布前固定到一个版本标签。
+- 开发依赖里的 Tenko 宿主固定到正式版标签（例如 `v4.0.0`），升级测试宿主时修改该标签。
 
 ## 开发与测试
 
 ```text
-uv sync          # 创建环境，开发依赖里包含从 Git 安装的 Tenko 宿主（发布后请固定到版本标签）
+uv sync          # 创建环境，开发依赖里包含从 Git 安装的 Tenko 宿主（固定到版本标签）
 uv run pytest -q
 uv run ruff check .
 ```
